@@ -37,6 +37,18 @@ Flow:
 flutter run -d chrome --dart-define=USE_LOCAL=true
 ```
 
+## Deploy (Firebase Hosting)
+
+```bash
+flutter build web
+firebase deploy --only hosting
+```
+
+Live URL (default): `https://shagunly-19ad5.web.app`  
+Also: `https://shagunly-19ad5.firebaseapp.com`
+
+Guest links look like `/w/{slug}` on that host. After first deploy, confirm the Hosting domain is listed under **Authentication → Settings → Authorized domains**.
+
 ## Stack
 
 - Flutter Web, `go_router`, `signals` / `signals_flutter`
