@@ -12,6 +12,7 @@ import '../screens/guest/contribution_success_screen.dart';
 import '../screens/guest/guest_wishlist_screen.dart';
 import '../screens/home_screen.dart';
 import '../signals/auth_signals.dart';
+import 'page_transitions.dart';
 
 GoRouter createAppRouter() {
   return GoRouter(
@@ -34,57 +35,91 @@ GoRouter createAppRouter() {
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, state) => const HomeScreen(),
+        pageBuilder: (context, state) => fadeRisePage(
+          key: state.pageKey,
+          child: const HomeScreen(),
+        ),
       ),
       GoRoute(
         path: '/login',
-        builder: (context, state) => const LoginScreen(),
+        pageBuilder: (context, state) => fadeRisePage(
+          key: state.pageKey,
+          child: const LoginScreen(),
+        ),
       ),
       GoRoute(
         path: '/signup',
-        builder: (context, state) => const SignupScreen(),
+        pageBuilder: (context, state) => fadeRisePage(
+          key: state.pageKey,
+          child: const SignupScreen(),
+        ),
       ),
       GoRoute(
         path: '/app',
-        builder: (context, state) => const DashboardScreen(),
+        pageBuilder: (context, state) => fadeRisePage(
+          key: state.pageKey,
+          child: const DashboardScreen(),
+        ),
         routes: [
           GoRoute(
             path: 'create',
-            builder: (context, state) => const CreateWishlistScreen(),
+            pageBuilder: (context, state) => fadeRisePage(
+              key: state.pageKey,
+              child: const CreateWishlistScreen(),
+            ),
           ),
           GoRoute(
             path: 'share',
-            builder: (context, state) => const ShareScreen(),
+            pageBuilder: (context, state) => fadeRisePage(
+              key: state.pageKey,
+              child: const ShareScreen(),
+            ),
           ),
           GoRoute(
             path: 'items/new',
-            builder: (context, state) => const ItemFormScreen(),
+            pageBuilder: (context, state) => fadeRisePage(
+              key: state.pageKey,
+              child: const ItemFormScreen(),
+            ),
           ),
           GoRoute(
             path: 'items/:itemId',
-            builder: (context, state) => ItemFormScreen(
-              itemId: state.pathParameters['itemId'],
+            pageBuilder: (context, state) => fadeRisePage(
+              key: state.pageKey,
+              child: ItemFormScreen(
+                itemId: state.pathParameters['itemId'],
+              ),
             ),
           ),
         ],
       ),
       GoRoute(
         path: '/w/:slug',
-        builder: (context, state) => GuestWishlistScreen(
-          slug: state.pathParameters['slug']!,
+        pageBuilder: (context, state) => fadeRisePage(
+          key: state.pageKey,
+          child: GuestWishlistScreen(
+            slug: state.pathParameters['slug']!,
+          ),
         ),
         routes: [
           GoRoute(
             path: 'contribute/:itemId',
-            builder: (context, state) => ContributeScreen(
-              slug: state.pathParameters['slug']!,
-              itemId: state.pathParameters['itemId']!,
+            pageBuilder: (context, state) => fadeRisePage(
+              key: state.pageKey,
+              child: ContributeScreen(
+                slug: state.pathParameters['slug']!,
+                itemId: state.pathParameters['itemId']!,
+              ),
             ),
           ),
           GoRoute(
             path: 'success',
-            builder: (context, state) => ContributionSuccessScreen(
-              slug: state.pathParameters['slug']!,
+            pageBuilder: (context, state) => fadeRisePage(
+              key: state.pageKey,
+              duration: const Duration(milliseconds: 420),
+              child: ContributionSuccessScreen(
+                slug: state.pathParameters['slug']!,
+              ),
             ),
           ),
         ],

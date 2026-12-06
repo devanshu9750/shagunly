@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shagunly/app.dart';
 
 import 'helpers/test_harness.dart';
 
@@ -9,7 +8,7 @@ void main() {
   });
 
   testWidgets('Home shows Shagunly brand', (tester) async {
-    await tester.pumpWidget(const ShagunlyApp());
+    await pumpShagunlyApp(tester);
     await tester.pumpAndSettle();
     expect(find.text('Shagunly'), findsOneWidget);
     expect(find.text('Create your wishlist'), findsOneWidget);

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+import 'illustrations.dart';
+import 'motion.dart';
 import 'responsive_center.dart';
 
 enum StatusViewKind { loading, empty, error }
@@ -46,51 +49,75 @@ class StatusView extends StatelessWidget {
   Widget build(BuildContext context) {
     if (kind == StatusViewKind.loading) {
       return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CircularProgressIndicator(),
-            if (message != null) ...[
-              const SizedBox(height: 16),
-              Text(message!),
+        child: FadeSlideIn(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 36,
+                height: 36,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  color: AppTheme.yellowDark,
+                  backgroundColor: AppTheme.line,
+                ),
+              ),
+              if (message != null) ...[
+                const SizedBox(height: 18),
+                Text(
+                  message!,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       );
     }
 
-    final icon = kind == StatusViewKind.error
-        ? Icons.error_outline
-        : Icons.inbox_outlined;
-    final color = kind == StatusViewKind.error
-        ? Theme.of(context).colorScheme.error
-        : Theme.of(context).colorScheme.onSurfaceVariant;
+    final isError = kind == StatusViewKind.error;
 
     return ResponsiveCenter(
       maxWidth: 480,
-      child: Column(
-        children: [
-          const SizedBox(height: 48),
-          Icon(icon, size: 56, color: color),
-          const SizedBox(height: 16),
-          Text(
-            title,
-            style: Theme.of(context).textTheme.headlineSmall,
-            textAlign: TextAlign.center,
-          ),
-          if (message != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              message!,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
+      padding: const EdgeInsets.fromLTRB(24, 48, 24, 40),
+      child: FadeSlideIn(
+        child: Column(
+          children: [
+            ScaleFadeIn(
+              child: isError
+                  ? const ErrorStateIllustration()
+                  : const EmptyStateIllustration(),
             ),
-          ],
-          if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: 24),
-            ElevatedButton(onPressed: onAction, child: Text(actionLabel!)),
+            Text(
+              title,
+              style: Theme.of(context).textTheme.headlineSmall,
+              textAlign: TextAlign.center,
+            ),
+            if (message != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                message!,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: AppTheme.muted,
+                    ),
+              ),
+            ],
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: 28),
+              PressableScale(
+                child: FilledButton(
+                  onPressed: onAction,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(180, 48),
+                  ),
+                  child: Text(actionLabel!),
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

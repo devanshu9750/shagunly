@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shagunly/app.dart';
 
 import '../helpers/test_harness.dart';
 
@@ -11,17 +10,17 @@ void main() {
   });
 
   testWidgets('home shows brand and auth CTAs when signed out', (tester) async {
-    await tester.pumpWidget(const ShagunlyApp());
+    await pumpShagunlyApp(tester);
     await tester.pumpAndSettle();
 
     expect(find.text('Shagunly'), findsOneWidget);
+    expect(find.text('Fund the wishlist, not the envelope.'), findsOneWidget);
     expect(find.text('Create your wishlist'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
-    expect(find.textContaining('Backend: local mock'), findsOneWidget);
   });
 
   testWidgets('sign up navigates to dashboard empty state', (tester) async {
-    await tester.pumpWidget(const ShagunlyApp());
+    await pumpShagunlyApp(tester);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Create your wishlist'));
@@ -52,7 +51,7 @@ void main() {
   testWidgets('couple creates wishlist, adds item; guest contributes', (
     tester,
   ) async {
-    await tester.pumpWidget(const ShagunlyApp());
+    await pumpShagunlyApp(tester);
     await tester.pumpAndSettle();
 
     // Sign up
@@ -104,27 +103,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Honeymoon'), findsWidgets);
-    expect(find.text('₹0 of ₹10000'), findsOneWidget);
+    expect(find.text('₹0'), findsWidgets);
+    expect(find.textContaining('/ ₹10000'), findsOneWidget);
 
     // Guest page (route navigation — mirrors shared /w/{slug} link)
     final navContext = tester.element(find.text('Honeymoon').first);
     GoRouter.of(navContext).go('/w/priya-arjun');
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining("Contribute to Priya & Arjun's wishlist"),
-      findsOneWidget,
-    );
+    expect(find.text('A GIFT FOR'), findsOneWidget);
+    expect(find.text('Priya & Arjun'), findsWidgets);
     expect(find.text('Honeymoon'), findsOneWidget);
 
     await tester.tap(find.text('Honeymoon'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Contribute'), findsOneWidget);
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Amount (₹)'),
-      '2000',
-    );
+    expect(find.text('Contribute'), findsWidgets);
+    await tester.enterText(find.byType(TextField).first, '2000');
     await tester.enterText(
       find.widgetWithText(TextField, 'Your name'),
       'Riya',
@@ -132,15 +127,15 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, 'Pay (mock)'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Thank you!'), findsOneWidget);
-    expect(find.text('Receipt'), findsOneWidget);
+    expect(find.text('Thank you'), findsWidgets);
+    expect(find.text('RECEIPT'), findsOneWidget);
     expect(find.text('₹2000'), findsWidgets);
     expect(find.text('Riya'), findsWidgets);
     expect(find.text('Honeymoon'), findsWidgets);
   });
 
   testWidgets('unauthenticated /app redirects to login', (tester) async {
-    await tester.pumpWidget(const ShagunlyApp());
+    await pumpShagunlyApp(tester);
     await tester.pumpAndSettle();
 
     // Navigate via home Sign in first to confirm login exists

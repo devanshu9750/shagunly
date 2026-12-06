@@ -18,37 +18,59 @@ class ItemProgressTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ListTile(
+    return InkWell(
       onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      title: Text(item.title, style: theme.textTheme.titleMedium),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (item.description != null && item.description!.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(item.description!),
-          ],
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: item.progress,
-              minHeight: 8,
-              backgroundColor: Colors.black12,
-              color: item.isFullyFunded ? Colors.green : AppTheme.yellowDark,
+      borderRadius: BorderRadius.circular(4),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item.title, style: theme.textTheme.titleMedium),
+                  if (item.description != null &&
+                      item.description!.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(item.description!, style: theme.textTheme.bodyMedium),
+                  ],
+                  const SizedBox(height: 10),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: item.progress),
+                    duration: const Duration(milliseconds: 700),
+                    curve: Curves.easeOutCubic,
+                    builder: (context, value, _) {
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(2),
+                        child: LinearProgressIndicator(
+                          value: value,
+                          minHeight: 7,
+                          backgroundColor: const Color(0xFFD7E4DF),
+                          color: item.isFullyFunded
+                              ? AppTheme.funded
+                              : AppTheme.yellowDark,
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '₹${item.fundedAmount.toStringAsFixed(0)} of '
+                    '₹${item.targetAmount.toStringAsFixed(0)}',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '₹${item.fundedAmount.toStringAsFixed(0)} of '
-            '₹${item.targetAmount.toStringAsFixed(0)}',
-            style: theme.textTheme.bodySmall,
-          ),
-        ],
+            if (trailing != null) ...[
+              const SizedBox(width: 8),
+              trailing!,
+            ],
+          ],
+        ),
       ),
-      trailing: trailing,
-      isThreeLine: true,
     );
   }
 }

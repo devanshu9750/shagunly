@@ -3,9 +3,16 @@ import 'package:go_router/go_router.dart';
 import 'package:signals/signals_flutter.dart';
 
 import '../../signals/guest_signals.dart';
-import '../../widgets/item_progress_tile.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/atmosphere_background.dart';
+import '../../widgets/fade_slide_in.dart';
+import '../../widgets/page_intro.dart';
 import '../../widgets/responsive_center.dart';
+import '../../widgets/shagun_app_bar.dart';
 import '../../widgets/status_view.dart';
+import '../../widgets/illustrations.dart';
+import '../../widgets/motion.dart';
+import '../../widgets/wishlist_item_row.dart';
 
 class GuestWishlistScreen extends StatefulWidget {
   const GuestWishlistScreen({super.key, required this.slug});
@@ -34,75 +41,100 @@ class _GuestWishlistScreenState extends State<GuestWishlistScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: SignalBuilder(builder: (context) {
-          final name = guestSignals.wishlist.value?.coupleDisplayName;
-          return Text(name ?? 'Wishlist');
-        }),
-      ),
-      body: SignalBuilder(builder: (context) {
-        if (guestSignals.loading.value &&
-            guestSignals.wishlist.value == null) {
-          return const StatusView.loading(message: 'Opening wishlist…');
-        }
+      appBar: const ShagunAppBar(title: 'Shagunly'),
+      body: AtmosphereBackground(
+        child: SignalBuilder(builder: (context) {
+          if (guestSignals.loading.value &&
+              guestSignals.wishlist.value == null) {
+            return const StatusView.loading(message: 'Opening wishlist…');
+          }
 
-        final err = guestSignals.error.value;
-        final wl = guestSignals.wishlist.value;
-        if (wl == null) {
-          return StatusView.error(
-            title: 'Wishlist not found',
-            message: err ??
-                'Check the link or ask the couple for an updated QR code.',
-          );
-        }
+          final err = guestSignals.error.value;
+          final wl = guestSignals.wishlist.value;
+          if (wl == null) {
+            return StatusView.error(
+              title: 'Wishlist not found',
+              message: err ??
+                  'Check the link or ask the couple for an updated QR code.',
+            );
+          }
 
-        final items = guestSignals.items.value;
+          final items = guestSignals.items.value;
 
-        return ResponsiveCenter(
-          maxWidth: 720,
-          child: ListView(
-            children: [
-              Text(
-                'Contribute to ${wl.coupleDisplayName}\'s wishlist',
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Pick an item and put any amount you wish (up to what remains). Payments are mocked for now.',
-              ),
-              const SizedBox(height: 24),
-              if (items.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 32),
-                  child: Text(
-                    'Nothing here yet. The couple hasn’t added items — check back soon.',
-                    style: Theme.of(context).textTheme.bodyLarge,
+          return FadeSlideIn(
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: PageIntro(
+                    eyebrow: 'A gift for',
+                    title: wl.coupleDisplayName,
+                    body:
+                        'Choose something meaningful and put any amount toward it.',
                   ),
-                )
-              else
-                ...items.map(
-                  (item) => Card(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: ItemProgressTile(
-                      item: item,
-                      onTap: item.isFullyFunded
-                          ? null
-                          : () {
-                              guestSignals.selectItem(item);
-                              context.go(
-                                '/w/${widget.slug}/contribute/${item.id}',
-                              );
-                            },
-                      trailing: item.isFullyFunded
-                          ? const Chip(label: Text('Funded'))
-                          : const Icon(Icons.chevron_right),
+                ),
+                SliverToBoxAdapter(
+                  child: ResponsiveCenter(
+                    maxWidth: 720,
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                    child: Text(
+                      'Payments are mocked for now — no real money moves yet.',
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
                 ),
-            ],
-          ),
-        );
-      }),
+                if (items.isEmpty)
+                  SliverToBoxAdapter(
+                    child: ResponsiveCenter(
+                      maxWidth: 720,
+                      padding: const EdgeInsets.symmetric(vertical: 40),
+                      child: Column(
+                        children: [
+                          const EmptyStateIllustration(size: 130),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Nothing here yet. The couple hasn’t added items — check back soon.',
+                            style: Theme.of(context).textTheme.bodyLarge,
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
+                    sliver: SliverList.separated(
+                      itemCount: items.length,
+                      separatorBuilder: (_, _) => Divider(
+                        height: 1,
+                        color: AppTheme.black.withValues(alpha: 0.12),
+                      ),
+                      itemBuilder: (context, index) {
+                        final item = items[index];
+                        return StaggeredItem(
+                          index: index,
+                          child: WishlistItemRow(
+                            item: item,
+                            index: index,
+                            showContributeHint: true,
+                            onTap: item.isFullyFunded
+                                ? null
+                                : () {
+                                    guestSignals.selectItem(item);
+                                    context.go(
+                                      '/w/${widget.slug}/contribute/${item.id}',
+                                    );
+                                  },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          );
+        }),
+      ),
     );
   }
 }
