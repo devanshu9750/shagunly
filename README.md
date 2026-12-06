@@ -1,17 +1,34 @@
-# shagunly
+# Shagunly
 
-A new Flutter project.
+Wedding wishlist app: couples create a wishlist with budgets; guests open a shared link or QR and contribute any amount toward an item (payments mocked in Phase 1).
 
-## Getting Started
+## Run (Phase 1 — local mock backend)
 
-This project is a starting point for a Flutter application.
+No Firebase project required. Data persists in the browser via `shared_preferences`.
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+flutter pub get
+flutter run -d chrome
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Flow:
+1. Sign up → create wishlist → add items  
+2. Open **Share** for link + QR  
+3. Guest opens `/w/{slug}`, picks an item, pays (mock), optionally anonymous  
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Firebase (optional)
+
+1. Install FlutterFire CLI and run `flutterfire configure` (overwrites `lib/firebase_options.dart`)  
+2. Deploy rules from `firestore.rules`  
+3. Enable Email/Password auth in Firebase Console  
+4. Run:
+
+```bash
+flutter run -d chrome --dart-define=USE_FIREBASE=true
+```
+
+## Stack
+
+- Flutter Web, `go_router`, `signals` / `signals_flutter`
+- Yellow/black seed theme (design polish later)
+- Mock payments (`MockPaymentService`) — Razorpay/UPI later

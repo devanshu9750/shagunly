@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function wishlistOwner(wishlistId) {
+      return get(/databases/$(database)/documents/wishlists/$(wishlistId)).data.ownerId;
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && request.auth.uid == userId;
+      allow create, update: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /wishlists/{wishlistId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid;
+      allow update, delete: if isOwner(resource.data.ownerId);
+
+      match /items/{itemId} {
+        allow read: if true;
+        // Owner full write, or guest mock-pay may only increase fundedAmount.
+        allow create, delete: if isOwner(wishlistOwner(wishlistId));
+        allow update: if isOwner(wishlistOwner(wishlistId))
+          || (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fundedAmount'])
+            && request.resource.data.fundedAmount is number
+            && request.resource.data.fundedAmount >= resource.data.fundedAmount
+          );
+      }
+
+      match /contributions/{contributionId} {
+        allow read: if true;
+        // Phase 1: public create for mock contributions. Tighten with payment verification later.
+        allow create: if request.resource.data.keys().hasAll([
+            'itemId', 'amount', 'isAnonymous', 'status'
+          ])
+          && request.resource.data.amount is number
+          && request.resource.data.amount > 0
+          && request.resource.data.status == 'mock_success';
+        allow update, delete: if false;
+      }
+    }
+  }
+}

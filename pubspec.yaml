@@ -1,5 +1,5 @@
 name: shagunly
-description: "A new Flutter project."
+description: "Wedding wishlist — couples share a QR; guests contribute toward items."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -30,11 +30,21 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.1.0
-
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  go_router: ^18.1.5
+  signals: ^7.1.0
+  signals_flutter: ^7.1.0
+  qr_flutter: ^4.1.0
+  shared_preferences: ^2.5.6
+  uuid: ^4.6.0
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+  material_ui: ^1.12.0
+  flutter_web_plugins:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:
