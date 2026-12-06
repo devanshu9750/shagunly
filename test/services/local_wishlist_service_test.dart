@@ -160,6 +160,37 @@ void main() {
     );
   });
 
+  test('contribute rejects amount above remaining budget', () async {
+    final wl = await wishlists.createWishlist(
+      ownerId: 'owner1',
+      coupleDisplayName: 'Couple',
+      slug: 'couple',
+    );
+    final item = await wishlists.addItem(
+      wishlistId: wl.id,
+      title: 'Mixer',
+      targetAmount: 1000,
+    );
+    await wishlists.contribute(
+      wishlistId: wl.id,
+      itemId: item.id,
+      amount: 800,
+      isAnonymous: true,
+      paymentRef: 'a',
+    );
+
+    await expectLater(
+      wishlists.contribute(
+        wishlistId: wl.id,
+        itemId: item.id,
+        amount: 300,
+        isAnonymous: true,
+        paymentRef: 'b',
+      ),
+      throwsA(predicate((e) => e.toString().contains('remaining'))),
+    );
+  });
+
   test('lookup by slug and owner', () async {
     final wl = await wishlists.createWishlist(
       ownerId: 'owner1',

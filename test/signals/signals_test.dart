@@ -119,6 +119,33 @@ void main() {
       guestSignals.isAnonymous.value = true;
       final c = await guestSignals.submitContribution();
       expect(c.displayName, 'Anonymous');
+      expect(guestSignals.lastContributionItemTitle.value, 'Item');
+    });
+
+    test('rejects contribution above remaining', () async {
+      await authSignals.signUp(
+        email: 'couple4@example.com',
+        password: 'secret1',
+        displayName: 'E',
+      );
+      await Future<void>.delayed(Duration.zero);
+      await coupleSignals.createWishlist(
+        coupleDisplayName: 'E & F',
+        slug: 'e-f',
+      );
+      await coupleSignals.addItem(title: 'Lamp', targetAmount: 500);
+      await Future<void>.delayed(Duration.zero);
+
+      await guestSignals.openSlug('e-f');
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      guestSignals.selectItem(guestSignals.items.value.first);
+      guestSignals.amountText.value = '600';
+      guestSignals.isAnonymous.value = true;
+
+      await expectLater(
+        guestSignals.submitContribution(),
+        throwsA(predicate((e) => e.toString().contains('remaining'))),
+      );
     });
 
     test('openSlug sets error for missing wishlist', () async {

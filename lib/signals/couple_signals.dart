@@ -68,6 +68,11 @@ class CoupleSignals {
     busy.value = true;
     error.value = null;
     try {
+      final available =
+          await ServiceLocator.instance.wishlists.isSlugAvailable(slug);
+      if (!available) {
+        throw Exception('This link is already taken');
+      }
       final wl = await ServiceLocator.instance.wishlists.createWishlist(
         ownerId: user.id,
         coupleDisplayName: coupleDisplayName,
@@ -81,6 +86,10 @@ class CoupleSignals {
     } finally {
       busy.value = false;
     }
+  }
+
+  Future<bool> isSlugAvailable(String slug) {
+    return ServiceLocator.instance.wishlists.isSlugAvailable(slug);
   }
 
   Future<void> addItem({

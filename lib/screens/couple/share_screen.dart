@@ -4,23 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:signals/signals_flutter.dart';
 
+import '../../config/app_config.dart';
 import '../../signals/couple_signals.dart';
 import '../../widgets/responsive_center.dart';
+import '../../widgets/status_view.dart';
 
 class ShareScreen extends StatelessWidget {
   const ShareScreen({super.key});
-
-  String _publicUrl(String slug) {
-    final base = Uri.base;
-    final origin = base.hasScheme
-        ? '${base.scheme}://${base.host}${base.hasPort ? ':${base.port}' : ''}'
-        : '';
-    // Flutter web hash/path URL strategy — path URL assumed with go_router.
-    if (origin.isEmpty || origin == 'null://null') {
-      return '/w/$slug';
-    }
-    return '$origin/w/$slug';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,14 +25,19 @@ class ShareScreen extends StatelessWidget {
       body: SignalBuilder(builder: (context) {
         final wl = coupleSignals.wishlist.value;
         if (wl == null) {
-          return const Center(child: Text('Create a wishlist first.'));
+          return StatusView.empty(
+            title: 'No wishlist yet',
+            message: 'Create a wishlist before sharing a link or QR.',
+            actionLabel: 'Create wishlist',
+            onAction: () => context.go('/app/create'),
+          );
         }
 
-        final url = _publicUrl(wl.slug);
+        final url = AppConfig.guestWishlistUrl(wl.slug);
 
         return ResponsiveCenter(
           maxWidth: 480,
-          child: Column(
+          child: ListView(
             children: [
               const SizedBox(height: 16),
               Text(
@@ -50,14 +45,22 @@ class ShareScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleMedium,
                 textAlign: TextAlign.center,
               ),
+              const SizedBox(height: 8),
+              Text(
+                'This link always points to the live site so phones can open it.',
+                style: Theme.of(context).textTheme.bodySmall,
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 24),
-              Container(
-                padding: const EdgeInsets.all(16),
-                color: Colors.white,
-                child: QrImageView(
-                  data: url,
-                  version: QrVersions.auto,
-                  size: 220,
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  color: Colors.white,
+                  child: QrImageView(
+                    data: url,
+                    version: QrVersions.auto,
+                    size: 220,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -82,8 +85,9 @@ class ShareScreen extends StatelessWidget {
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: () => context.go('/w/${wl.slug}'),
-                child: const Text('Open guest page'),
+                child: const Text('Preview guest page'),
               ),
+              const SizedBox(height: 24),
             ],
           ),
         );

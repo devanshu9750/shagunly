@@ -246,6 +246,14 @@ class FirebaseWishlistService implements WishlistService {
         throw Exception('Item not found');
       }
       final item = WishlistItem.fromMap(itemSnap.id, itemSnap.data()!);
+      if (item.remaining <= 0) {
+        throw Exception('This item is already fully funded');
+      }
+      if (amount > item.remaining) {
+        throw Exception(
+          'Amount exceeds remaining ₹${item.remaining.toStringAsFixed(0)}',
+        );
+      }
       tx.update(itemRef, {'fundedAmount': item.fundedAmount + amount});
 
       final contribution = Contribution(

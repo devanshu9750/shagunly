@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shagunly/app.dart';
 
@@ -86,7 +87,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Priya & Arjun'), findsOneWidget);
-    expect(find.text('/w/priya-arjun'), findsOneWidget);
+    expect(find.textContaining('/w/priya-arjun'), findsOneWidget);
 
     // Add item
     await tester.tap(find.text('Add item'));
@@ -105,10 +106,9 @@ void main() {
     expect(find.text('Honeymoon'), findsWidgets);
     expect(find.text('₹0 of ₹10000'), findsOneWidget);
 
-    // Guest page via share screen
-    await tester.tap(find.text('Share link & QR'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Open guest page'));
+    // Guest page (route navigation — mirrors shared /w/{slug} link)
+    final navContext = tester.element(find.text('Honeymoon').first);
+    GoRouter.of(navContext).go('/w/priya-arjun');
     await tester.pumpAndSettle();
 
     expect(
@@ -132,8 +132,11 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, 'Pay (mock)'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Contribution recorded'), findsOneWidget);
-    expect(find.textContaining('₹2000 from Riya'), findsOneWidget);
+    expect(find.text('Thank you!'), findsOneWidget);
+    expect(find.text('Receipt'), findsOneWidget);
+    expect(find.text('₹2000'), findsWidgets);
+    expect(find.text('Riya'), findsWidgets);
+    expect(find.text('Honeymoon'), findsWidgets);
   });
 
   testWidgets('unauthenticated /app redirects to login', (tester) async {

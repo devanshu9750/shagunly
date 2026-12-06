@@ -5,6 +5,7 @@ import 'package:signals/signals_flutter.dart';
 import '../../signals/guest_signals.dart';
 import '../../widgets/item_progress_tile.dart';
 import '../../widgets/responsive_center.dart';
+import '../../widgets/status_view.dart';
 
 class GuestWishlistScreen extends StatefulWidget {
   const GuestWishlistScreen({super.key, required this.slug});
@@ -42,13 +43,17 @@ class _GuestWishlistScreenState extends State<GuestWishlistScreen> {
       body: SignalBuilder(builder: (context) {
         if (guestSignals.loading.value &&
             guestSignals.wishlist.value == null) {
-          return const Center(child: CircularProgressIndicator());
+          return const StatusView.loading(message: 'Opening wishlist…');
         }
 
         final err = guestSignals.error.value;
         final wl = guestSignals.wishlist.value;
         if (wl == null) {
-          return Center(child: Text(err ?? 'Wishlist not found'));
+          return StatusView.error(
+            title: 'Wishlist not found',
+            message: err ??
+                'Check the link or ask the couple for an updated QR code.',
+          );
         }
 
         final items = guestSignals.items.value;
@@ -63,22 +68,34 @@ class _GuestWishlistScreenState extends State<GuestWishlistScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Pick an item and put any amount you wish. Payments are mocked for now.',
+                'Pick an item and put any amount you wish (up to what remains). Payments are mocked for now.',
               ),
               const SizedBox(height: 24),
               if (items.isEmpty)
-                const Text('No items on this wishlist yet.')
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 32),
+                  child: Text(
+                    'Nothing here yet. The couple hasn’t added items — check back soon.',
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                )
               else
                 ...items.map(
                   (item) => Card(
                     margin: const EdgeInsets.only(bottom: 12),
                     child: ItemProgressTile(
                       item: item,
-                      onTap: () {
-                        guestSignals.selectItem(item);
-                        context.go('/w/${widget.slug}/contribute/${item.id}');
-                      },
-                      trailing: const Icon(Icons.chevron_right),
+                      onTap: item.isFullyFunded
+                          ? null
+                          : () {
+                              guestSignals.selectItem(item);
+                              context.go(
+                                '/w/${widget.slug}/contribute/${item.id}',
+                              );
+                            },
+                      trailing: item.isFullyFunded
+                          ? const Chip(label: Text('Funded'))
+                          : const Icon(Icons.chevron_right),
                     ),
                   ),
                 ),

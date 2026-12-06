@@ -181,6 +181,16 @@ class LocalWishlistService implements WishlistService {
       throw Exception('Item not found');
     }
 
+    final item = items[index];
+    if (item.remaining <= 0) {
+      throw Exception('This item is already fully funded');
+    }
+    if (amount > item.remaining) {
+      throw Exception(
+        'Amount exceeds remaining ₹${item.remaining.toStringAsFixed(0)}',
+      );
+    }
+
     final anonymous = isAnonymous ||
         guestName == null ||
         guestName.trim().isEmpty;
@@ -196,7 +206,6 @@ class LocalWishlistService implements WishlistService {
       paymentRef: paymentRef,
     );
 
-    final item = items[index];
     items[index] = item.copyWith(fundedAmount: item.fundedAmount + amount);
 
     _store.contributionsByWishlist

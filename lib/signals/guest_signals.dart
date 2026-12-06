@@ -15,6 +15,7 @@ class GuestSignals {
   final error = signal<String?>(null);
   final busy = signal(false);
   final lastContribution = signal<Contribution?>(null);
+  final lastContributionItemTitle = signal<String?>(null);
 
   final amountText = signal('');
   final guestName = signal('');
@@ -28,6 +29,7 @@ class GuestSignals {
     loading.value = true;
     error.value = null;
     lastContribution.value = null;
+    lastContributionItemTitle.value = null;
     await _wishlistSub?.cancel();
     await _itemsSub?.cancel();
 
@@ -48,6 +50,14 @@ class GuestSignals {
           .listen((value) {
         items.value = value;
         loading.value = false;
+        final selected = selectedItem.value;
+        if (selected != null) {
+          final refreshed =
+              value.where((e) => e.id == selected.id).firstOrNull;
+          if (refreshed != null) {
+            selectedItem.value = refreshed;
+          }
+        }
       });
     });
   }
@@ -72,6 +82,16 @@ class GuestSignals {
       throw Exception('Enter an amount greater than 0');
     }
 
+    final remaining = item.remaining;
+    if (remaining <= 0) {
+      throw Exception('This item is already fully funded');
+    }
+    if (amount > remaining) {
+      throw Exception(
+        'Amount exceeds remaining ₹${remaining.toStringAsFixed(0)}',
+      );
+    }
+
     busy.value = true;
     error.value = null;
     try {
@@ -88,6 +108,7 @@ class GuestSignals {
         paymentRef: paymentRef,
       );
       lastContribution.value = contribution;
+      lastContributionItemTitle.value = item.title;
       return contribution;
     } catch (e) {
       error.value = e.toString().replaceFirst('Exception: ', '');

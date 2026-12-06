@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:signals/signals_flutter.dart';
 
+import '../../config/app_config.dart';
 import '../../signals/auth_signals.dart';
 import '../../signals/couple_signals.dart';
 import '../../widgets/item_progress_tile.dart';
 import '../../widgets/responsive_center.dart';
+import '../../widgets/status_view.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -53,33 +55,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }),
       body: SignalBuilder(builder: (context) {
         if (coupleSignals.loading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return const StatusView.loading(message: 'Loading your wishlist…');
         }
 
+        final loadError = coupleSignals.error.value;
         final wl = coupleSignals.wishlist.value;
         if (wl == null) {
-          return ResponsiveCenter(
-            child: Column(
-              children: [
-                const SizedBox(height: 40),
-                Text(
-                  'No wishlist yet',
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 12),
-                const Text('Create one to start collecting contributions.'),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: () => context.go('/app/create'),
-                  child: const Text('Create wishlist'),
-                ),
-              ],
-            ),
+          if (loadError != null) {
+            return StatusView.error(
+              title: 'Couldn’t load wishlist',
+              message: loadError,
+              actionLabel: 'Retry',
+              onAction: () => coupleSignals.loadForCurrentUser(),
+            );
+          }
+          return StatusView.empty(
+            title: 'No wishlist yet',
+            message: 'Create one to start collecting contributions.',
+            actionLabel: 'Create wishlist',
+            onAction: () => context.go('/app/create'),
           );
         }
 
         final items = coupleSignals.items.value;
         final contributions = coupleSignals.contributions.value;
+        final publicUrl = AppConfig.guestWishlistUrl(wl.slug);
 
         return ResponsiveCenter(
           maxWidth: 800,
@@ -90,7 +90,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 4),
-              Text('/w/${wl.slug}'),
+              SelectableText(publicUrl),
               const SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerLeft,
@@ -104,9 +104,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Text('Items', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 8),
               if (items.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Text('No items yet. Add something you want funded.'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Text(
+                    'No items yet. Tap “Add item” to get started.',
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
                 )
               else
                 ...items.map((item) {
