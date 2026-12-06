@@ -10,9 +10,10 @@ import 'local/local_wishlist_service.dart';
 import 'payment_mock.dart';
 import 'wishlist_service.dart';
 
-/// App-wide services. Defaults to local mock backend so Phase 1 runs without
-/// Firebase credentials. Enable Firebase with:
-/// `flutter run --dart-define=USE_FIREBASE=true` after `flutterfire configure`.
+/// App-wide services.
+///
+/// Uses Firebase automatically when `firebase_options.dart` is configured.
+/// Force the local mock with: `--dart-define=USE_LOCAL=true`
 class ServiceLocator {
   ServiceLocator._();
 
@@ -25,14 +26,17 @@ class ServiceLocator {
 
   bool _ready = false;
 
-  Future<void> init() async {
+  /// [forceLocal] overrides dart-define; useful in widget tests.
+  Future<void> init({bool? forceLocal}) async {
     if (_ready) return;
 
-    const wantFirebase =
-        bool.fromEnvironment('USE_FIREBASE', defaultValue: false);
+    const defineLocal = bool.fromEnvironment('USE_LOCAL', defaultValue: false);
+    final useLocal = forceLocal ?? defineLocal;
     payments = MockPaymentService();
 
-    if (wantFirebase && DefaultFirebaseOptions.isConfigured) {
+    final useFirebase = !useLocal && DefaultFirebaseOptions.isConfigured;
+
+    if (useFirebase) {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
@@ -50,5 +54,10 @@ class ServiceLocator {
     }
 
     _ready = true;
+  }
+
+  /// Test-only: allow re-init in the same process.
+  void resetForTest() {
+    _ready = false;
   }
 }

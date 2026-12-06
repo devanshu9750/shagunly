@@ -1,34 +1,45 @@
 # Shagunly
 
-Wedding wishlist app: couples create a wishlist with budgets; guests open a shared link or QR and contribute any amount toward an item (payments mocked in Phase 1).
+Wedding wishlist app: couples create a wishlist with budgets; guests open a shared link or QR and contribute any amount toward an item (payments mocked for now).
 
-## Run (Phase 1 — local mock backend)
+## Setup Firebase (required for shared backend)
 
-No Firebase project required. Data persists in the browser via `shared_preferences`.
+Credentials are **not** in this repo. Generate them locally:
+
+```bash
+npm install -g firebase-tools   # if needed
+dart pub global activate flutterfire_cli
+firebase login
+cp .firebaserc.example .firebaserc   # set your project id
+flutterfire configure               # writes lib/firebase_options.dart (gitignored)
+firebase deploy --only firestore:rules
+```
+
+Enable **Authentication → Email/Password** in the Firebase console.
+
+## Run
 
 ```bash
 flutter pub get
 flutter run -d chrome
 ```
 
+Firebase is used automatically when `lib/firebase_options.dart` is configured.
+
 Flow:
 1. Sign up → create wishlist → add items  
 2. Open **Share** for link + QR  
 3. Guest opens `/w/{slug}`, picks an item, pays (mock), optionally anonymous  
 
-## Firebase (optional)
-
-1. Install FlutterFire CLI and run `flutterfire configure` (overwrites `lib/firebase_options.dart`)  
-2. Deploy rules from `firestore.rules`  
-3. Enable Email/Password auth in Firebase Console  
-4. Run:
+### Local mock (no Firebase)
 
 ```bash
-flutter run -d chrome --dart-define=USE_FIREBASE=true
+flutter run -d chrome --dart-define=USE_LOCAL=true
 ```
 
 ## Stack
 
 - Flutter Web, `go_router`, `signals` / `signals_flutter`
+- Firebase Auth + Cloud Firestore (local mock available)
 - Yellow/black seed theme (design polish later)
 - Mock payments (`MockPaymentService`) — Razorpay/UPI later
