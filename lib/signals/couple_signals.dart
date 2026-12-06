@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:signals/signals_flutter.dart';
 
 import '../models/contribution.dart';
@@ -155,3 +156,9 @@ class CoupleSignals {
 CoupleSignals? _coupleSignals;
 
 CoupleSignals get coupleSignals => _coupleSignals ??= CoupleSignals();
+
+@visibleForTesting
+void resetCoupleSignalsForTest() {
+  unawaited(_coupleSignals?.dispose());
+  _coupleSignals = null;
+}

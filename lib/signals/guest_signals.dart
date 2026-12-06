@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:signals/signals_flutter.dart';
 
 import '../models/contribution.dart';
@@ -105,3 +106,9 @@ class GuestSignals {
 GuestSignals? _guestSignals;
 
 GuestSignals get guestSignals => _guestSignals ??= GuestSignals();
+
+@visibleForTesting
+void resetGuestSignalsForTest() {
+  unawaited(_guestSignals?.dispose());
+  _guestSignals = null;
+}

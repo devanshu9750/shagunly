@@ -19,10 +19,11 @@ class ServiceLocator {
 
   static final ServiceLocator instance = ServiceLocator._();
 
-  late final AuthService auth;
-  late final WishlistService wishlists;
-  late final MockPaymentService payments;
-  late final bool usingFirebase;
+  // Non-final so tests can reset and re-init the locator.
+  late AuthService auth;
+  late WishlistService wishlists;
+  late MockPaymentService payments;
+  late bool usingFirebase;
 
   bool _ready = false;
 
@@ -32,7 +33,6 @@ class ServiceLocator {
 
     const defineLocal = bool.fromEnvironment('USE_LOCAL', defaultValue: false);
     final useLocal = forceLocal ?? defineLocal;
-    payments = MockPaymentService();
 
     final useFirebase = !useLocal && DefaultFirebaseOptions.isConfigured;
 
@@ -42,6 +42,7 @@ class ServiceLocator {
       );
       auth = FirebaseAuthService();
       wishlists = FirebaseWishlistService();
+      payments = MockPaymentService();
       usingFirebase = true;
     } else {
       final store = LocalStore();
@@ -50,6 +51,8 @@ class ServiceLocator {
       localAuth.bootstrap();
       auth = localAuth;
       wishlists = LocalWishlistService(store);
+      // Instant mock pay in tests / local runs keeps UI snappy.
+      payments = MockPaymentService(delay: Duration.zero);
       usingFirebase = false;
     }
 

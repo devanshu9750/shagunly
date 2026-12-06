@@ -83,3 +83,9 @@ class AuthSignals {
 AuthSignals? _authSignals;
 
 AuthSignals get authSignals => _authSignals ??= AuthSignals();
+
+@visibleForTesting
+void resetAuthSignalsForTest() {
+  _authSignals?.dispose();
+  _authSignals = null;
+}

@@ -1,16 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:shagunly/app.dart';
-import 'package:shagunly/services/service_locator.dart';
+
+import 'helpers/test_harness.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    ServiceLocator.instance.resetForTest();
-    await ServiceLocator.instance.init(forceLocal: true);
+    await setUpLocalBackend();
   });
 
   testWidgets('Home shows Shagunly brand', (tester) async {
